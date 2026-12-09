@@ -8,6 +8,7 @@ import shopsRouter from "./routes/shops.js";
 import staffRouter from "./routes/staff.js";
 import inventoryRouter from "./routes/inventory.js";
 import salesRouter from "./routes/sales.js";
+import riskRouter from "./routes/risk.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
@@ -34,5 +35,6 @@ app.use("/api/shops", shopsRouter);
 app.use("/api", staffRouter);
 app.use("/api", inventoryRouter);
 app.use("/api", salesRouter);
+app.use("/api", riskRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
