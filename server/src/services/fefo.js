@@ -5,7 +5,7 @@ const kolkataDateFormatter = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit"
 });
 
-function kolkataCalendarDate(value) {
+export function kolkataCalendarDate(value) {
   const parts = kolkataDateFormatter.formatToParts(new Date(value));
   const part = (type) => parts.find((item) => item.type === type).value;
   return `${part("year")}-${part("month")}-${part("day")}`;

@@ -1,6 +1,6 @@
-# ShelfPulse — Phase 3
+# ShelfPulse — Phase 4
 
-Phase 1 provides registration, login, shop membership and staff access control. Phase 2 adds suppliers, medicines, batches and purchase movements. Phase 3 adds transactional FEFO sales. Expiry-risk tracking, returns and stock counts are planned for later phases.
+Phase 1 provides registration, login, shop membership and staff access control. Phase 2 adds suppliers, medicines, batches and purchase movements. Phase 3 adds transactional FEFO sales. Phase 4 adds expiry-risk totals and batch-level alerts. Returns and stock counts are planned for later phases.
 
 ## Phase 2 API
 
@@ -10,6 +10,8 @@ All endpoints below are prefixed with `/api` and require shop membership. Owners
 - `POST`, `GET` `/shops/:shopId/medicines`; `GET`, `PATCH`, `DELETE` `/shops/:shopId/medicines/:medicineId`
 - `POST` `/shops/:shopId/purchases` receives a batch and records its purchase movement atomically.
 - `POST` `/shops/:shopId/sales` sells a positive quantity using FEFO and returns the batches used.
+- `GET` `/shops/:shopId/dashboard/risk` returns purchase-cost exposure, fixed expiry buckets, and returnable value.
+- `GET` `/shops/:shopId/alerts` returns sorted batch alerts; optional `bucket`, `page`, and `limit` query parameters.
 - `GET` `/shops/:shopId/batches`; optional `medicineId` filter; `GET` `/shops/:shopId/batches/:batchId`
 - `GET` `/shops/:shopId/movements`; optional `medicineId`, `type`, `page`, and `limit` query parameters.
 

@@ -17,5 +17,6 @@ const batchSchema = new mongoose.Schema(
 );
 
 batchSchema.index({ shopId: 1, medicineId: 1 });
+batchSchema.index({ shopId: 1, expiryDate: 1, quantity: 1 });
 
 export const Batch = mongoose.model("Batch", batchSchema);
