@@ -6,6 +6,7 @@ import { rateLimit } from "express-rate-limit";
 import authRouter from "./routes/auth.js";
 import shopsRouter from "./routes/shops.js";
 import staffRouter from "./routes/staff.js";
+import inventoryRouter from "./routes/inventory.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
@@ -30,5 +31,6 @@ app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRateLimit, authRouter);
 app.use("/api/shops", shopsRouter);
 app.use("/api", staffRouter);
+app.use("/api", inventoryRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);

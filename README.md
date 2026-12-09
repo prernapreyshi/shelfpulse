@@ -1,6 +1,18 @@
-# ShelfPulse — Phase 1
+# ShelfPulse — Phase 2
 
-Phase 1 provides registration, login, shop creation, shop membership and staff access control. Inventory, sales, expiry-risk tracking, returns and stock counts are planned for later phases.
+Phase 1 provides registration, login, shop membership and staff access control. Phase 2 adds supplier, medicine, batch receiving and read-only stock movement endpoints. Sales, expiry-risk tracking, returns and stock counts are planned for later phases.
+
+## Phase 2 API
+
+All endpoints below are prefixed with `/api` and require shop membership. Owners manage suppliers and medicines; staff can view them. Receiving stock requires `canReceiveStock`, and reading movements requires `canViewReports` (owners are always allowed).
+
+- `POST`, `GET` `/shops/:shopId/suppliers`; `GET`, `PATCH`, `DELETE` `/shops/:shopId/suppliers/:supplierId`
+- `POST`, `GET` `/shops/:shopId/medicines`; `GET`, `PATCH`, `DELETE` `/shops/:shopId/medicines/:medicineId`
+- `POST` `/shops/:shopId/purchases` receives a batch and records its purchase movement atomically.
+- `GET` `/shops/:shopId/batches`; optional `medicineId` filter; `GET` `/shops/:shopId/batches/:batchId`
+- `GET` `/shops/:shopId/movements`; optional `medicineId`, `type`, `page`, and `limit` query parameters.
+
+Referenced suppliers and medicines are archived rather than deleted. Stock movement records are append-only.
 
 ## Requirements
 
