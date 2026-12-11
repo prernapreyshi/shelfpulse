@@ -8,6 +8,7 @@ import { requireAuth, requireMembership, requirePermission } from "../middleware
 import { AppError } from "../utils/errors.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { planFefoSale } from "../services/fefo.js";
+import { RetryableTransactionError, withTransactionRetry } from "../services/transactionRetry.js";
 
 const router = Router();
 const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "Invalid ID");
@@ -16,10 +17,9 @@ const saleSchema = z.object({
   quantity: z.number().int().positive(),
   note: z.string().trim().max(300).optional()
 }).strict();
-const maxTransactionAttempts = 3;
 const saleQueues = new Map();
 
-class ConditionalStockUpdateError extends Error {
+class ConditionalStockUpdateError extends RetryableTransactionError {
   constructor() {
     super("A batch changed while the sale was being processed");
   }
@@ -32,18 +32,6 @@ function assertShopId(req, _res, next) {
   } catch (error) {
     next(error);
   }
-}
-
-function isRetryableTransactionError(error) {
-  return error instanceof ConditionalStockUpdateError
-    || error.hasErrorLabel?.("TransientTransactionError")
-    || error.code === 112
-    || error.code === 251
-    || error.message?.includes("WriteConflict");
-}
-
-function pauseBeforeRetry(attempt) {
-  return new Promise((resolve) => setTimeout(resolve, attempt * 5));
 }
 
 async function serializeMedicineSale(key, saleOperation) {
@@ -67,10 +55,7 @@ async function serializeMedicineSale(key, saleOperation) {
 }
 
 async function performSale({ shopId, userId, input, saleId }) {
-  for (let attempt = 1; attempt <= maxTransactionAttempts; attempt += 1) {
-    const session = await mongoose.startSession();
-    try {
-      session.startTransaction();
+  return withTransactionRetry(async (session) => {
       const medicine = await Medicine.findOne({
         _id: input.medicineId,
         shopId,
@@ -122,32 +107,14 @@ async function performSale({ shopId, userId, input, saleId }) {
         { session, ordered: true }
       );
 
-      await session.commitTransaction();
       return allocations.map(({ batch, quantity }) => ({
         batchId: batch._id,
         batchNo: batch.batchNo,
         expiryDate: batch.expiryDate,
         quantity
       }));
-    } catch (error) {
-      if (session.inTransaction()) {
-        await session.abortTransaction();
-      }
-      if (isRetryableTransactionError(error) && attempt < maxTransactionAttempts) {
-        // Retry only a few times; re-reading the batches creates a fresh transaction snapshot.
-        await pauseBeforeRetry(attempt);
-        continue;
-      }
-      if (isRetryableTransactionError(error)) {
-        throw new AppError(409, "SALE_CONFLICT", "Stock changed during the sale; please retry");
-      }
-      throw error;
-    } finally {
-      await session.endSession();
-    }
-  }
-
-  throw new AppError(409, "SALE_CONFLICT", "Stock changed during the sale; please retry");
+    },
+    () => new AppError(409, "SALE_CONFLICT", "Stock changed during the sale; please retry"));
 }
 
 async function readCurrentStock(shopId, medicineId) {
