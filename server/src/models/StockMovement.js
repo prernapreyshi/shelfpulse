@@ -7,7 +7,7 @@ const stockMovementSchema = new mongoose.Schema(
     shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true, index: true },
     medicineId: { type: mongoose.Schema.Types.ObjectId, ref: "Medicine", required: true },
     batchId: { type: mongoose.Schema.Types.ObjectId, ref: "Batch", required: true },
-    type: { type: String, enum: ["PURCHASE", "SALE"], required: true },
+    type: { type: String, enum: ["PURCHASE", "SALE", "RETURN"], required: true },
     quantity: { type: Number, required: true, min: 1 },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     reason: { type: String, required: true, trim: true },
@@ -15,6 +15,14 @@ const stockMovementSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       required: function requireSaleReference() {
         return this.type === "SALE";
+      },
+      index: { sparse: true }
+    },
+    returnItemId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ReturnItem",
+      required: function requireReturnReference() {
+        return this.type === "RETURN";
       },
       index: { sparse: true }
     },
