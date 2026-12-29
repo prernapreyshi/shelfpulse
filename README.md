@@ -1,4 +1,4 @@
-# ShelfPulse — Phase 5
+# ShelfPulse
 
 Phase 1 provides registration, login, shop membership and staff access control. Phase 2 adds suppliers, medicines, batches and purchase movements. Phase 3 adds transactional FEFO sales. Phase 4 adds expiry-risk totals and batch-level alerts. Phase 5 adds a supplier return tracker. Stock counts are planned for a later phase.
 
